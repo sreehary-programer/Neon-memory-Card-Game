@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON MEMORY — Retro Card Match</title>
+  <meta name="description" content="A retro neon-themed memory card matching game with difficulty levels, timer, and high scores." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Animated background grid -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-scanlines" aria-hidden="true"></div>
+
+  <!-- Confetti container -->
+  <div id="confetti-container" aria-hidden="true"></div>
+
+  <div class="app-wrapper">
+
+    <!-- ═══════════════════════════════════════ HEADER -->
+    <header class="site-header" role="banner">
+      <div class="header-inner">
+        <div class="logo-block">
+          <span class="logo-icon" aria-hidden="true">◈</span>
+          <h1 class="logo-title">
+            <span class="logo-neon">NEON</span>
+            <span class="logo-main">MEMORY</span>
+          </h1>
+          <span class="logo-icon" aria-hidden="true">◈</span>
+        </div>
+        <p class="logo-sub">RETRO CARD MATCH v2.0</p>
+      </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════ CONTROLS -->
+    <section class="controls-panel" aria-label="Game controls">
+
+      <div class="controls-row controls-top">
+
+        <!-- Difficulty -->
+        <div class="control-group">
+          <label for="difficulty" class="ctrl-label">DIFFICULTY</label>
+          <div class="select-wrapper">
+            <select id="difficulty" class="ctrl-select" aria-label="Select difficulty level">
+              <option value="easy">EASY  (4×4)</option>
+              <option value="medium" selected>MEDIUM (5×4)</option>
+              <option value="hard">HARD  (6×6)</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true">▼</span>
+          </div>
+        </div>
+
+        <!-- Theme toggle -->
+        <div class="control-group">
+          <label class="ctrl-label">THEME</label>
+          <button id="theme-toggle" class="ctrl-btn theme-btn" aria-label="Toggle color theme" title="Toggle theme">
+            <span class="theme-icon" aria-hidden="true">◐</span>
+            <span id="theme-label">CYAN</span>
+          </button>
+        </div>
+
+        <!-- Sound toggle -->
+        <div class="control-group">
+          <label class="ctrl-label">SOUND</label>
+          <button id="sound-toggle" class="ctrl-btn sound-btn" aria-label="Toggle sound effects" aria-pressed="true">
+            <span id="sound-icon" aria-hidden="true">♪</span>
+            <span id="sound-label">ON</span>
+          </button>
+        </div>
+
+      </div>
+
+      <div class="controls-row controls-bottom">
+
+        <!-- Stats -->
+        <div class="stats-row" role="status" aria-live="polite" aria-label="Game statistics">
+          <div class="stat-box" id="stat-moves">
+            <span class="stat-val" id="moves-val">0</span>
+            <span class="stat-lbl">MOVES</span>
+          </div>
+          <div class="stat-box" id="stat-matches">
+            <span class="stat-val" id="matches-val">0/8</span>
+            <span class="stat-lbl">MATCHES</span>
+          </div>
+          <div class="stat-box" id="stat-timer">
+            <span class="stat-val" id="timer-val">00:00</span>
+            <span class="stat-lbl">TIME</span>
+          </div>
+          <div class="stat-box" id="stat-best">
+            <span class="stat-val" id="best-val">--:--</span>
+            <span class="stat-lbl">BEST</span>
+          </div>
+          <div class="stat-box" id="stat-streak">
+            <span class="stat-val" id="streak-val">0</span>
+            <span class="stat-lbl">STREAK</span>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="action-row">
+          <button id="pause-btn" class="ctrl-btn action-btn" aria-label="Pause game" disabled>
+            <span aria-hidden="true">⏸</span> PAUSE
+          </button>
+          <button id="restart-btn" class="ctrl-btn action-btn primary-btn" aria-label="Start new game">
+            <span aria-hidden="true">↺</span> NEW GAME
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ GAME BOARD -->
+    <main class="board-container" role="main">
+      <div id="game-board"
+           class="game-board"
+           role="grid"
+           aria-label="Memory card game board"
+           aria-live="polite">
+      </div>
+      <!-- Pause overlay -->
+      <div id="pause-overlay" class="pause-overlay hidden" aria-hidden="true">
+        <div class="pause-content">
+          <p class="pause-icon" aria-hidden="true">⏸</p>
+          <p class="pause-text">PAUSED</p>
+          <button id="resume-btn" class="ctrl-btn primary-btn" aria-label="Resume game">RESUME</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════ FOOTER -->
+    <footer class="site-footer" role="contentinfo">
+      <p>
+        <span class="footer-pixel" aria-hidden="true">▓▓▓</span>
+        NEON MEMORY © 2025 — USE KEYBOARD OR TOUCH
+        <span class="footer-pixel" aria-hidden="true">▓▓▓</span>
+      </p>
+    </footer>
+
+  </div><!-- /.app-wrapper -->
+
+  <!-- ═══════════════════════════════════════ GAME OVER MODAL -->
+  <div id="gameover-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <div class="modal-scanline" aria-hidden="true"></div>
+        <h2 id="modal-title" class="modal-title">
+          <span class="modal-title-glow" aria-hidden="true">✦</span>
+          YOU WIN!
+          <span class="modal-title-glow" aria-hidden="true">✦</span>
+        </h2>
+        <p id="modal-subtitle" class="modal-subtitle">MEMORY CLEARED</p>
+      </div>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span class="modal-stat-label">MOVES</span>
+          <span class="modal-stat-value" id="result-moves">—</span>
+        </div>
+        <div class="modal-stat">
+          <span class="modal-stat-label">TIME</span>
+          <span class="modal-stat-value" id="result-time">—</span>
+        </div>
+        <div class="modal-stat">
+          <span class="modal-stat-label">RATING</span>
+          <span class="modal-stat-value" id="result-rating">—</span>
+        </div>
+        <div class="modal-stat">
+          <span class="modal-stat-label">STREAK</span>
+          <span class="modal-stat-value" id="result-streak">—</span>
+        </div>
+      </div>
+
+      <p id="result-msg" class="modal-message">OUTSTANDING PERFORMANCE!</p>
+
+      <div class="modal-actions">
+        <button id="play-again-btn" class="ctrl-btn primary-btn modal-btn" aria-label="Play again">
+          <span aria-hidden="true">▶</span> PLAY AGAIN
+        </button>
+        <button id="modal-close-btn" class="ctrl-btn modal-btn" aria-label="Close results">
+          <span aria-hidden="true">✕</span> CLOSE
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
